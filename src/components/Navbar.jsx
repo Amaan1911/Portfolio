@@ -12,106 +12,113 @@ const links = [
   { name: "Now", path: "/now" },
 ];
 
-const socialLinks = [
-  { href: "https://github.com/Amaan1911", label: "GitHub" },
-  { href: "https://www.linkedin.com/in/amaan-sheikh-3b25a2317/", label: "LinkedIn" },
-  { href: "https://mail.google.com/mail/?view=cm&fs=1&to=amaansheikhbrothers@gmail.com", label: "Email" },
-  { href: "https://wa.me/qr/VYUIPCRU4S2ZF1", label: "WhatsApp" },
+const socials = [
+  { href: "https://github.com/Amaan1911", label: "GH" },
+  { href: "https://www.linkedin.com/in/amaan-sheikh-3b25a2317/", label: "LI" },
+  { href: "https://wa.me/qr/VYUIPCRU4S2ZF1", label: "WA" },
 ];
 
-const MenuIcon = ({ isOpen }) => (
-  <div className="relative w-6 h-4 flex flex-col justify-between">
-    <motion.span animate={isOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="block w-full h-[1.5px] bg-[#1a1a2e] origin-center" />
-    <motion.span animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-      transition={{ duration: 0.2 }} className="block w-full h-[1.5px] bg-[#1a1a2e] origin-left" />
-    <motion.span animate={isOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="block w-full h-[1.5px] bg-[#1a1a2e] origin-center" />
-  </div>
-);
-
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const fn = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", fn, { passive: true });
+    return () => window.removeEventListener("scroll", fn);
   }, []);
 
-  useEffect(() => { setIsOpen(false); }, [location.pathname]);
-  useEffect(() => { document.body.style.overflow = isOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [isOpen]);
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   return (
     <>
-      <motion.header initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="fixed top-0 left-0 right-0 z-50 px-6 md:px-10">
-        <div className={`flex items-center justify-between py-4 transition-all duration-700 ${scrolled ? "border-b border-[#1a1a2e]/[0.06]" : "border-b border-transparent"}`}
-          style={{ background: scrolled ? "rgba(246, 245, 255, 0.85)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none" }}>
-
-          <Link to="/" className="text-lg font-display font-bold tracking-tight text-[#1a1a2e] hover:text-[#7c4dff] transition-colors duration-300 relative z-50">
-            AS<span className="text-[#7c4dff]">.</span>
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 inset-x-0 z-50 px-6 md:px-10"
+      >
+        <div
+          className="flex items-center justify-between py-4 transition-all duration-700"
+          style={{
+            background: scrolled ? "rgba(7,7,10,0.85)" : "transparent",
+            backdropFilter: scrolled ? "blur(20px) saturate(1.8)" : "none",
+            borderBottom: scrolled ? "1px solid rgba(255,255,255,0.04)" : "1px solid transparent",
+          }}
+        >
+          <Link to="/" className="relative z-50 font-display text-xl font-extrabold tracking-tight text-white hover:text-[#5eead4] transition-colors duration-300">
+            A<span className="text-[#5eead4]">.</span>S
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">
-            {links.slice(0, 5).map((link) => {
-              const active = location.pathname === link.path;
+            {links.slice(0, 5).map((l) => {
+              const active = location.pathname === l.path;
               return (
-                <Link key={link.name} to={link.path}
-                  className={`relative px-4 py-1.5 text-[13px] font-medium transition-colors duration-300 ${active ? "text-[#1a1a2e]" : "text-[#1a1a2e]/35 hover:text-[#1a1a2e]/70"}`}>
-                  <span className="relative z-10">{link.name}</span>
+                <Link key={l.name} to={l.path}
+                  className={`relative px-4 py-1.5 text-[13px] font-medium transition-colors duration-300 ${active ? "text-white" : "text-white/25 hover:text-white/60"}`}>
+                  <span className="relative z-10">{l.name}</span>
                   {active && (
-                    <motion.span layoutId="nav-underline" className="absolute bottom-0 left-2 right-2 h-[1.5px] bg-[#7c4dff]"
-                      transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />
+                    <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-white/[0.06] border border-white/[0.06]"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />
                   )}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-4 relative z-50">
-            <a href="https://wa.me/qr/VYUIPCRU4S2ZF1" target="_blank" rel="noopener noreferrer"
-              className="hidden lg:inline-flex items-center gap-2 px-5 py-2 rounded-full text-[13px] font-semibold transition-all duration-300 bg-[#7c4dff] text-white hover:bg-[#6a3de8] shadow-lg shadow-[#7c4dff]/20">
-              Let's Talk
-            </a>
-            <button onClick={() => setIsOpen(!isOpen)} className="p-2 rounded-lg hover:bg-[#1a1a2e]/[0.04] transition-colors" aria-label="Toggle menu">
-              <MenuIcon isOpen={isOpen} />
+          <div className="flex items-center gap-3 relative z-50">
+            <Link to="/contact"
+              className="hidden lg:inline-flex px-5 py-2 rounded-full text-[13px] font-semibold bg-[#5eead4] text-[#07070a] hover:bg-[#99f6e4] transition-colors duration-300 shadow-lg shadow-[#5eead4]/20">
+              Hire Me
+            </Link>
+            <button onClick={() => setOpen(!open)} className="p-2 rounded-lg hover:bg-white/[0.04] transition-colors" aria-label="Menu">
+              <div className="relative w-6 h-4 flex flex-col justify-between">
+                <motion.span animate={open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
+                  className="block w-full h-[1.5px] bg-white origin-center transition-colors" />
+                <motion.span animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                  className="block w-full h-[1.5px] bg-white origin-left" />
+                <motion.span animate={open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
+                  className="block w-full h-[1.5px] bg-white origin-center transition-colors" />
+              </div>
             </button>
           </div>
         </div>
       </motion.header>
 
       <AnimatePresence>
-        {isOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} className="menu-overlay">
-            <div className="h-full flex flex-col justify-center px-8 md:px-16 lg:px-24 max-w-5xl mx-auto">
-              <nav className="space-y-2 md:space-y-3 mb-12">
-                {links.map((link, i) => {
-                  const active = location.pathname === link.path;
-                  return (
-                    <motion.div key={link.name} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
-                      transition={{ delay: i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-                      <Link to={link.path} className={`menu-overlay-link flex items-center gap-4 ${active ? "active" : ""}`}>
-                        <span className="text-xs font-mono text-[#1a1a2e]/10 w-6">{String(i + 1).padStart(2, "0")}</span>
-                        {link.name}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
+        {open && (
+          <motion.div
+            initial={{ clipPath: "circle(0% at calc(100% - 3rem) 2rem)" }}
+            animate={{ clipPath: "circle(160% at calc(100% - 3rem) 2rem)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 3rem) 2rem)" }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="fullscreen-menu"
+          >
+            <div className="h-full flex flex-col justify-center px-8 md:px-20 lg:px-32 max-w-5xl">
+              <nav className="space-y-2 mb-16">
+                {links.map((l, i) => (
+                  <motion.div key={l.name}
+                    initial={{ opacity: 0, x: -50, filter: "blur(8px)" }}
+                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                    transition={{ delay: i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+                    <Link to={l.path} className={`menu-link block ${location.pathname === l.path ? "active" : ""}`}>
+                      <span className="text-sm font-mono text-white/[0.06] mr-4">{String(i + 1).padStart(2, "0")}</span>
+                      {l.name}
+                    </Link>
+                  </motion.div>
+                ))}
               </nav>
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                transition={{ delay: 0.5, duration: 0.4 }} className="border-t border-[#1a1a2e]/[0.06] pt-8">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                  <p className="text-sm text-[#1a1a2e]/25 font-mono">amaansheikhbrothers@gmail.com</p>
-                  <div className="flex items-center gap-4">
-                    {socialLinks.map(({ href, label }) => (
-                      <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-                        className="text-xs font-medium text-[#1a1a2e]/20 hover:text-[#7c4dff] transition-colors duration-300 uppercase tracking-wider">{label}</a>
-                    ))}
-                  </div>
-                </div>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+                className="flex items-center gap-6 border-t border-white/[0.04] pt-8">
+                {socials.map(({ href, label }) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                    className="text-xs font-mono text-white/20 hover:text-[#5eead4] transition-colors tracking-wider uppercase">{label}</a>
+                ))}
               </motion.div>
             </div>
           </motion.div>

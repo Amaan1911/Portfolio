@@ -1,70 +1,55 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export function CustomCursor() {
-  const [isPointer, setIsPointer] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [label, setLabel] = useState("");
+  const [hover, setHover] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
-  const springCfg = { damping: 22, stiffness: 380, mass: 0.4 };
-  const x = useSpring(mouseX, springCfg);
-  const y = useSpring(mouseY, springCfg);
-  const outerSpringCfg = { damping: 28, stiffness: 180, mass: 0.6 };
-  const ox = useSpring(mouseX, outerSpringCfg);
-  const oy = useSpring(mouseY, outerSpringCfg);
+
+  const x = useSpring(mouseX, { damping: 20, stiffness: 400, mass: 0.3 });
+  const y = useSpring(mouseY, { damping: 20, stiffness: 400, mass: 0.3 });
+  const ox = useSpring(mouseX, { damping: 30, stiffness: 150, mass: 0.6 });
+  const oy = useSpring(mouseY, { damping: 30, stiffness: 150, mass: 0.6 });
 
   useEffect(() => {
-    let lastTime = 0;
-    const move = (e) => { const now = Date.now(); if (now - lastTime < 8) return; lastTime = now; mouseX.set(e.clientX); mouseY.set(e.clientY); setIsVisible(true); };
+    const move = (e) => { mouseX.set(e.clientX); mouseY.set(e.clientY); setVisible(true); };
     const over = (e) => {
       const el = e.target;
-      const isClickable = el.tagName === "A" || el.tagName === "BUTTON" || el.closest("a") || el.closest("button") || window.getComputedStyle(el).cursor === "pointer";
-      setIsPointer(isClickable);
-      const labelEl = el.closest("[data-cursor]");
-      setLabel(labelEl ? labelEl.getAttribute("data-cursor") : "");
+      setHover(el.tagName === "A" || el.tagName === "BUTTON" || !!el.closest("a,button") || getComputedStyle(el).cursor === "pointer");
     };
-    const leave = () => setIsVisible(false);
     window.addEventListener("mousemove", move, { passive: true });
-    window.addEventListener("mouseleave", leave);
+    window.addEventListener("mouseleave", () => setVisible(false));
     document.addEventListener("mouseover", over, { passive: true });
-    return () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseleave", leave); document.removeEventListener("mouseover", over); };
+    return () => { window.removeEventListener("mousemove", move); document.removeEventListener("mouseover", over); };
   }, [mouseX, mouseY]);
 
   useEffect(() => {
     const check = () => {
-      const isTouch = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
-      document.body.style.cursor = isTouch ? "auto" : "none";
-      if (isTouch) setIsVisible(false);
+      const touch = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+      if (touch) setVisible(false);
     };
-    check(); window.addEventListener("resize", check);
-    return () => { window.removeEventListener("resize", check); document.body.style.cursor = "auto"; };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
   }, []);
 
-  if (!isVisible) return null;
-  const showLabel = label && isPointer;
+  if (!visible) return null;
 
   return (
     <>
-      <motion.div className="fixed pointer-events-none z-[9998] rounded-full flex items-center justify-center"
+      <motion.div className="fixed pointer-events-none z-[9998] rounded-full mix-blend-difference"
         style={{ x: ox, y: oy, translateX: "-50%", translateY: "-50%",
-          width: showLabel ? 80 : isPointer ? 44 : 36, height: showLabel ? 80 : isPointer ? 44 : 36,
-          border: "1.5px solid", borderColor: isPointer ? "rgba(124,77,255,0.7)" : "rgba(26,26,46,0.15)",
-          background: showLabel ? "rgba(124,77,255,0.08)" : "transparent",
-          backdropFilter: showLabel ? "blur(4px)" : "none",
-          transition: "width 0.3s cubic-bezier(0.22,1,0.36,1), height 0.3s cubic-bezier(0.22,1,0.36,1), border-color 0.2s ease, background 0.3s ease",
-        }}>
-        {showLabel && (
-          <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-            className="text-[10px] font-medium text-[#7c4dff] tracking-wider uppercase">{label}</motion.span>
-        )}
-      </motion.div>
+          width: hover ? 48 : 32, height: hover ? 48 : 32,
+          border: `1.5px solid ${hover ? "rgba(94,234,212,0.9)" : "rgba(255,255,255,0.4)"}`,
+          transition: "width 0.25s, height 0.25s, border-color 0.25s",
+        }} />
       <motion.div className="fixed pointer-events-none z-[9999] rounded-full"
         style={{ x, y, translateX: "-50%", translateY: "-50%",
-          width: showLabel ? 0 : isPointer ? 5 : 6, height: showLabel ? 0 : isPointer ? 5 : 6,
-          backgroundColor: isPointer ? "#7c4dff" : "#1a1a2e",
-          transition: "width 0.2s ease, height 0.2s ease, background-color 0.15s ease",
+          width: hover ? 5 : 6, height: hover ? 5 : 6,
+          backgroundColor: hover ? "#5eead4" : "#fff",
+          transition: "all 0.15s",
         }} />
     </>
   );
